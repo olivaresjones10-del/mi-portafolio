@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jonathan Alexis Olivares Cespedes</title>
+  <meta name="description" content="Portafolio de Jonathan Alexis Olivares Cespedes: estudiante de Ingeniería de Sistemas y técnico titulado en Ingeniería Electrónica.">
+
+  <!-- Aplica el tema guardado antes de pintar la página, para evitar un parpadeo -->
+  <script>
+    let temaInicial = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    try { temaInicial = localStorage.getItem("tema") || temaInicial; } catch (error) {}
+    document.documentElement.dataset.theme = temaInicial;
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <!-- ========== MENÚ ========== -->
+  <header class="barra">
+    <a class="marca" href="#inicio">Jonathan Olivares</a>
+    <nav id="menu" aria-label="Principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#perfil">Perfil</a>
+      <a href="#habilidades">Habilidades</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <button id="boton-tema" class="boton-barra" type="button">Modo oscuro</button>
+    <button id="boton-menu" class="boton-barra" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ========== INICIO ========== -->
+    <section id="inicio" class="portada">
+      <div class="ancho portada-columnas">
+        <div>
+          <img class="foto" src="foto.jpg" width="307" height="423" alt="Foto de Jonathan Olivares">
+          <h1>Jonathan Alexis Olivares Cespedes</h1>
+          <p class="entrada">Estudiante de Ingeniería de Sistemas y técnico titulado en Ingeniería Electrónica. Trabajo con soporte TI, automatización industrial y climatización.</p>
+          <div class="acciones">
+            <a class="boton lleno" href="#proyectos">Ver proyectos</a>
+            <a class="boton" href="#contacto">Escribirme</a>
+          </div>
+        </div>
+
+        <!-- Termostato interactivo: cambia el color de toda la página -->
+        <div class="termostato">
+          <svg id="dial" viewBox="0 0 320 300" role="img" aria-label="Termostato">
+            <circle class="dial-fondo" cx="160" cy="160" r="104"/>
+            <g id="marcas"></g>
+            <g id="ventilador">
+              <path d="M160 214c-15-6-15-26 0-30 15 4 15 24 0 30z"/>
+              <path d="M160 214c-15-6-15-26 0-30 15 4 15 24 0 30z" transform="rotate(120 160 214)"/>
+              <path d="M160 214c-15-6-15-26 0-30 15 4 15 24 0 30z" transform="rotate(240 160 214)"/>
+            </g>
+            <text id="texto-objetivo" class="dial-numero" x="160" y="160" text-anchor="middle">24°</text>
+            <circle id="perilla" r="13"/>
+          </svg>
+          <p id="estado-clima" class="estado"></p>
+          <label for="temperatura">Mueve la temperatura</label>
+          <input id="temperatura" type="range" min="16" max="30" value="20">
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PERFIL ========== -->
+    <section id="perfil" class="seccion">
+      <div class="ancho">
+        <h2>Perfil profesional</h2>
+        <div class="dos-columnas">
+          <div class="texto">
+            <p>Tengo 3 años de experiencia en ingeniería de detalle, instrumentación industrial, automatización (PLC y SCADA) y climatización, en proyectos del sector minero e industrial.</p>
+            <p>También he dado soporte de sistemas, gestionado usuarios corporativos y elaborado reportes y dashboards en Power BI. Hoy complemento esa base técnica con la carrera de Ingeniería de Sistemas.</p>
+            <p>Busco oportunidades en tecnología, soporte TI, análisis de procesos, automatización y transformación digital.</p>
+          </div>
+          <div>
+            <h3>Experiencia</h3>
+            <!-- script.js llena esta lista -->
+            <div id="experiencia"></div>
+          </div>
+        </div>
+        <h3>Certificados y diplomados</h3>
+        <div id="certificados" class="certificados"></div>
+      </div>
+    </section>
+
+    <!-- ========== HABILIDADES ========== -->
+    <section id="habilidades" class="seccion alterna">
+      <div class="ancho">
+        <h2>Habilidades técnicas</h2>
+        <div class="controles">
+          <div id="filtros" class="filtros" role="group" aria-label="Filtrar por área"></div>
+          <div class="buscador">
+            <label for="buscar">Buscar</label>
+            <input id="buscar" type="search" placeholder="Ej.: Power BI">
+          </div>
+        </div>
+        <p id="conteo" aria-live="polite"></p>
+        <ul id="lista-habilidades" class="habilidades"></ul>
+      </div>
+    </section>
+
+    <!-- ========== PROYECTOS ========== -->
+    <section id="proyectos" class="seccion">
+      <div class="ancho">
+        <h2>Proyectos desarrollados</h2>
+        <p class="texto">Servicios que ejecuté con Technical Process Engineering S.A.C. (TEPREN). Cada uno trae una simulación simplificada, hecha con JavaScript para este portafolio, sin datos reales de los clientes.</p>
+
+        <article class="proyecto">
+          <div>
+            <h3>Tableros de control de bomba</h3>
+            <p class="cliente">Subestación Sedapal, sede Surco</p>
+            <ul>
+              <li>Comisionamiento y configuración de señales de entrada y salida del PLC.</li>
+              <li>Programación y ajuste de variadores de frecuencia G120X de 440 V.</li>
+              <li>Instalación y calibración de transmisores de presión y caudalímetros, integrados por PROFIBUS.</li>
+            </ul>
+          </div>
+          <div class="simulador">
+            <h4>Arranca la bomba</h4>
+            <svg viewBox="0 0 360 130" aria-hidden="true">
+              <path class="tubo" d="M0 92H130M180 40H360"/>
+              <path id="flujo" class="flujo" d="M0 92H130M180 40H360"/>
+              <rect class="metal" x="168" y="30" width="24" height="40"/>
+              <circle class="metal" cx="160" cy="84" r="38"/>
+              <g id="rotor"><path d="M160 54v60M130 84h60M139 63l42 42M181 63l-42 42"/></g>
+            </svg>
+            <p id="estado-bomba" class="estado" aria-live="polite"></p>
+            <div class="acciones">
+              <button id="marcha" class="boton lleno" type="button">Marcha</button>
+              <button id="parada" class="boton" type="button">Parada</button>
+              <button id="falla" class="boton" type="button" aria-pressed="false">Simular falla térmica</button>
+            </div>
+            <label for="frecuencia">Frecuencia del variador: <b id="texto-frecuencia"></b></label>
+            <input id="frecuencia" type="range" min="20" max="60" value="45">
+          </div>
+        </article>
+
+        <article class="proyecto">
+          <div>
+            <h3>Tablero de control con PLC ET 200SP</h3>
+            <p class="cliente">Compañía Eléctrica Platanal, CELEPSA</p>
+            <ul>
+              <li>Conexionado, tendido y puesta en marcha del tablero con PLC ET 200SP y HMI KTP900 Basic.</li>
+              <li>Integración de un caudalímetro por PROFIBUS y programación de la lectura de estado.</li>
+              <li>Instalación de sensores de vibración y pruebas funcionales previas a la parada de planta.</li>
+            </ul>
+          </div>
+          <div class="simulador">
+            <h4>Convierte una señal de 4 a 20 mA</h4>
+            <p class="lectura"><output id="valor-senal" for="corriente rango-min rango-max"></output></p>
+            <p id="estado-senal" class="estado" aria-live="polite"></p>
+            <label for="corriente">Corriente del sensor: <b id="texto-corriente"></b></label>
+            <input id="corriente" type="range" min="0" max="22" step="0.1" value="12">
+            <div class="campos">
+              <div><label for="rango-min">Valor a 4 mA</label><input id="rango-min" type="number" value="0"></div>
+              <div><label for="rango-max">Valor a 20 mA</label><input id="rango-max" type="number" value="100"></div>
+              <div><label for="unidad">Unidad</label>
+                <select id="unidad"><option>m³/h</option><option>bar</option><option>°C</option><option>mm/s</option></select></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="proyecto">
+          <div>
+            <h3>Diagnóstico del tablero TAC_02</h3>
+            <p class="cliente">Sierra Sun Group, unidad minera Antapite</p>
+            <ul>
+              <li>Levantamiento de fallas en PLC y en módulos analógicos y digitales.</li>
+              <li>Revisión y ajustes en la programación SCADA.</li>
+              <li>Ordenamiento, cableado y comisionado del tablero y de sus señales de campo.</li>
+            </ul>
+          </div>
+          <div class="simulador">
+            <h4>Encuentra el canal con falla</h4>
+            <p>Una señal sana mide entre 4 y 20 mA. Toca el canal que está fuera de rango.</p>
+            <div id="canales" class="canales"></div>
+            <p id="estado-juego" class="estado" aria-live="polite"></p>
+            <div class="acciones"><button id="nueva-ronda" class="boton" type="button">Nueva ronda</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========== CONTACTO ========== -->
+    <section id="contacto" class="contacto">
+      <div class="ancho dos-columnas">
+        <div>
+          <h2>Contacto</h2>
+          <p>Estoy en Lima, Perú. Escríbeme por una oportunidad laboral o un proyecto.</p>
+          <p><a id="enlace-correo" href="mailto:jonaaaolivares01@gmail.com">jonaaaolivares01@gmail.com</a></p>
+          <button id="copiar" class="boton" type="button">Copiar correo</button>
+        </div>
+        <form id="formulario" novalidate>
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="nombre" autocomplete="name" aria-describedby="error-nombre">
+          <p id="error-nombre" class="error"></p>
+          <label for="email">Correo</label>
+          <input id="email" name="email" type="email" autocomplete="email" aria-describedby="error-email">
+          <p id="error-email" class="error"></p>
+          <label for="mensaje">Mensaje</label>
+          <textarea id="mensaje" name="mensaje" rows="4" aria-describedby="error-mensaje"></textarea>
+          <p id="error-mensaje" class="error"></p>
+          <button class="boton lleno" type="submit">Abrir en mi correo</button>
+          <p id="estado-formulario" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie"><div class="ancho">
+    <span>Jonathan Alexis Olivares Cespedes, 2026</span>
+    <a href="#inicio">Volver arriba</a>
+  </div></footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
