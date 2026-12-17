@@ -50,22 +50,16 @@
           </div>
         </div>
 
-        <!-- Termostato interactivo: cambia el color de toda la página -->
-        <div class="termostato">
-          <svg id="dial" viewBox="0 0 320 300" role="img" aria-label="Termostato">
-            <circle class="dial-fondo" cx="160" cy="160" r="104"/>
-            <g id="marcas"></g>
-            <g id="ventilador">
-              <path d="M160 214c-15-6-15-26 0-30 15 4 15 24 0 30z"/>
-              <path d="M160 214c-15-6-15-26 0-30 15 4 15 24 0 30z" transform="rotate(120 160 214)"/>
-              <path d="M160 214c-15-6-15-26 0-30 15 4 15 24 0 30z" transform="rotate(240 160 214)"/>
-            </g>
-            <text id="texto-objetivo" class="dial-numero" x="160" y="160" text-anchor="middle">24°</text>
-            <circle id="perilla" r="13"/>
-          </svg>
-          <p id="estado-clima" class="estado"></p>
-          <label for="temperatura">Mueve la temperatura</label>
-          <input id="temperatura" type="range" min="16" max="30" value="20">
+        <!-- Consola interactiva: el visitante escribe comandos -->
+        <div class="consola">
+          <p class="consola-titulo">Consola de Jonathan</p>
+          <div id="salida" class="salida" role="log" aria-live="polite" tabindex="0" aria-label="Respuestas de la consola"></div>
+          <form id="form-consola" class="linea" autocomplete="off">
+            <label for="comando">visitante&gt;</label>
+            <input id="comando" type="text" placeholder="Escribe un comando" autocapitalize="none" spellcheck="false">
+            <button type="submit">Ejecutar</button>
+          </form>
+          <div id="atajos" class="atajos" role="group" aria-label="Comandos rápidos"></div>
         </div>
       </div>
     </section>

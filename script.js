@@ -1,5 +1,6 @@
 // Atajo para buscar un elemento por su id
 const $ = (id) => document.getElementById(id);
+const CORREO = "jonaaaolivares01@gmail.com";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ========== 1. DATOS (tomados del CV) ==========
@@ -96,65 +97,69 @@ const observador = new IntersectionObserver((entradas) => {
 }, { rootMargin: "-45% 0px -50% 0px" });
 document.querySelectorAll("main section").forEach((seccion) => observador.observe(seccion));
 
-// ========== 4. TERMOSTATO ==========
-const MINIMO = 16, MAXIMO = 30;
-const FRIO = [27, 88, 168], TEMPLADO = [28, 112, 116], CALOR = [184, 66, 24];
-let ambiente = 24;       // temperatura actual del ambiente
-let objetivo = 20;       // temperatura que elige el usuario
-let giroVentilador = 0;
+// ========== 4. CONSOLA INTERACTIVA ==========
+// Cada comando es una función que devuelve las líneas de la respuesta
+const comandos = {
+  ayuda: () => ["Comandos disponibles:", ...Object.keys(comandos).map((nombre) => "  " + nombre)],
+  perfil: () => ["Jonathan Alexis Olivares Cespedes", "Estudiante de Ingeniería de Sistemas", "Técnico titulado en Ingeniería Electrónica", "Lima, Perú"],
+  experiencia: () => experiencia.map((e) => `- ${e.cargo}: ${e.lugar}`),
+  habilidades: () => habilidades.map((h) => `- ${h.nombre}: ${h.detalle}`),
+  proyectos: () => [...document.querySelectorAll(".proyecto h3")].map((titulo, i) => `${i + 1}. ${titulo.textContent}`),
+  contacto: () => ["Correo: " + CORREO],
+  fecha: () => [new Date().toLocaleString("es-PE")],
+  tema: () => { $("boton-tema").click(); return ["Tema cambiado."]; },
+  limpiar: () => { $("salida").textContent = ""; return []; }
+};
 
-const anguloDe = (grados) => -135 + (grados - MINIMO) / (MAXIMO - MINIMO) * 270;
-const mezclar = (a, b, t) => a.map((valor, i) => Math.round(valor + (b[i] - valor) * t));
-
-let lineas = "";
-for (let g = MINIMO; g <= MAXIMO; g += 0.5) {
-  lineas += `<line data-grados="${g}" x1="160" y1="38" x2="160" y2="22" transform="rotate(${anguloDe(g)} 160 160)"/>`;
+// Agrega una línea a la consola. textContent evita que se ejecute código escrito por el visitante
+function escribir(texto, clase) {
+  const linea = document.createElement("p");
+  linea.textContent = texto;
+  if (clase) linea.className = clase;
+  $("salida").append(linea);
+  $("salida").scrollTop = $("salida").scrollHeight;
 }
-$("marcas").innerHTML = lineas;
 
-function cambiarObjetivo(grados) {
-  objetivo = Math.min(MAXIMO, Math.max(MINIMO, Math.round(grados)));
-  $("temperatura").value = objetivo;
-  $("texto-objetivo").textContent = objetivo + "°";
-  document.querySelectorAll("#marcas line").forEach((linea) =>
-    linea.classList.toggle("encendida", Number(linea.dataset.grados) <= objetivo));
-  const radianes = (anguloDe(objetivo) - 90) * Math.PI / 180;
-  $("perilla").setAttribute("cx", 160 + 88 * Math.cos(radianes));
-  $("perilla").setAttribute("cy", 160 + 88 * Math.sin(radianes));
-  const t = (objetivo - MINIMO) / (MAXIMO - MINIMO);
-  const color = t < 0.5 ? mezclar(FRIO, TEMPLADO, t * 2) : mezclar(TEMPLADO, CALOR, t * 2 - 1);
-  document.documentElement.style.setProperty("--clima", `rgb(${color})`);
-  mostrarClima();
+function ejecutar(entrada) {
+  const nombre = entrada.trim().toLowerCase();
+  if (nombre === "") return;
+  escribir("visitante> " + nombre, "orden");
+  if (Object.hasOwn(comandos, nombre)) {
+    comandos[nombre]().forEach((linea) => escribir(linea));
+  } else {
+    escribir(`No existe el comando "${nombre}". Escribe ayuda para ver la lista.`);
+  }
 }
-function mostrarClima() {
-  const diferencia = objetivo - ambiente;
-  let texto = "Temperatura alcanzada";
-  if (diferencia < -0.2) texto = "Enfriando";
-  if (diferencia > 0.2) texto = "Calentando";
-  $("estado-clima").textContent = `${texto}. Ambiente: ${ambiente.toFixed(1)} °C`;
-}
-$("temperatura").addEventListener("input", (e) => cambiarObjetivo(Number(e.target.value)));
 
-// También se puede girar el dial arrastrando
-function girarDial(e) {
-  const caja = $("dial").getBoundingClientRect();
-  const escala = 320 / caja.width;
-  const x = (e.clientX - caja.left) * escala - 160;
-  const y = (e.clientY - caja.top) * escala - 160;
-  const angulo = Math.atan2(x, -y) * 180 / Math.PI;
-  cambiarObjetivo(MINIMO + (Math.max(-135, Math.min(135, angulo)) + 135) / 270 * (MAXIMO - MINIMO));
-}
-$("dial").addEventListener("pointerdown", (e) => { $("dial").setPointerCapture(e.pointerId); girarDial(e); });
-$("dial").addEventListener("pointermove", (e) => { if (e.buttons) girarDial(e); });
+// Flechas arriba y abajo: recorren los comandos ya usados
+const historial = [];
+let posicion = 0;
+$("form-consola").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const entrada = $("comando").value;
+  if (entrada.trim()) historial.push(entrada);
+  posicion = historial.length;
+  $("comando").value = "";
+  ejecutar(entrada);
+});
+$("comando").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  e.preventDefault();
+  posicion += e.key === "ArrowUp" ? -1 : 1;
+  posicion = Math.max(0, Math.min(historial.length, posicion));
+  $("comando").value = historial[posicion] || "";
+});
 
-// Cada medio segundo el ambiente se acerca al objetivo
-setInterval(() => {
-  const diferencia = objetivo - ambiente;
-  if (Math.abs(diferencia) < 0.05) return;
-  ambiente += Math.sign(diferencia) * Math.min(0.1, Math.abs(diferencia));
-  mostrarClima();
-}, 500);
-cambiarObjetivo(objetivo);
+$("atajos").innerHTML = ["ayuda", "habilidades", "proyectos", "limpiar"]
+  .map((nombre) => `<button type="button" data-comando="${nombre}">${nombre}</button>`).join("");
+$("atajos").addEventListener("click", (e) => {
+  const boton = e.target.closest("button");
+  if (boton) ejecutar(boton.dataset.comando);
+});
+
+escribir("Bienvenido a mi portafolio.");
+escribir("Escribe un comando o usa los botones.");
+ejecutar("perfil");
 
 // ========== 5. HABILIDADES: FILTRO Y BÚSQUEDA ==========
 const areas = ["Todas", ...new Set(habilidades.map((h) => h.area))];
@@ -255,13 +260,8 @@ $("canales").addEventListener("click", (e) => {
 $("nueva-ronda").addEventListener("click", nuevaRonda);
 nuevaRonda();
 
-// ========== 9. ANIMACIÓN DEL VENTILADOR Y LA BOMBA ==========
+// ========== 9. ANIMACIÓN DE LA BOMBA ==========
 function animar() {
-  const diferencia = Math.abs(objetivo - ambiente);
-  if (diferencia > 0.05) {
-    giroVentilador += 2 + diferencia;
-    $("ventilador").style.transform = `rotate(${giroVentilador}deg)`;
-  }
   if (bombaEncendida) {
     const velocidad = Number($("frecuencia").value) / 10;
     giroBomba += velocidad;
@@ -274,8 +274,6 @@ function animar() {
 if (!sinMovimiento) animar();
 
 // ========== 10. CONTACTO ==========
-const CORREO = "jonaaaolivares01@gmail.com";
-
 $("copiar").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(CORREO);
